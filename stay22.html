@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset=utf-8><title>Stay22 PoC s22debug postMessage</title></head><body>
+<h1>Stay22 PoC</h1><p>lmaID: 6b20ef1619c765b66f93854d</p>
+<p><a href="stay22.html">tanpa debug</a> | <a href="stay22.html?s22debug">?s22debug</a> | <a href="stay22.html?s22debug=1">?s22debug=1</a> | <a href="stay22.html?s22debug=true">?s22debug=true</a></p>
+<p>Hotel di Jakarta: <a href="https://www.booking.com/searchresults.html?ss=Jakarta">Booking.com Jakarta</a> <a href="https://www.expedia.com/Hotel-Search?destination=Jakarta">Expedia Jakarta</a> <a href="https://www.hotels.com/Hotel-Search?destination=Jakarta">Hotels.com Jakarta</a></p>
+<button id=probe>Kirim probe postMessage</button><pre id=log style="white-space:pre-wrap;border:1px solid #888;padding:10px">mulai\n</pre>
+<script>
+var L=document.getElementById('log');function log(x){L.textContent+=new Date().toISOString()+' '+x+'\n'}
+log('url='+location.href);log('query='+location.search);
+addEventListener('message',function(e){var d;try{d=JSON.stringify(e.data)}catch(_){d=String(e.data)}log('MESSAGE origin='+e.origin+' data='+String(d).slice(0,500))});
+function snap(tag){var s=[].map.call(document.scripts,function(x){return x.src}).filter(Boolean);var f=[].map.call(document.querySelectorAll('iframe'),function(x){return x.src||x.id||x.className});var els=[].filter.call(document.querySelectorAll('*'),function(x){return /stay22|s22/i.test((x.id||'')+' '+(x.className||''))}).map(function(x){return x.tagName+'#'+x.id+'.'+x.className});log(tag+' Stay22='+(typeof window.Stay22)+' params='+JSON.stringify(window.Stay22&&window.Stay22.params)+' keys='+JSON.stringify(window.Stay22&&Object.keys(window.Stay22)));log(tag+' scripts='+JSON.stringify(s));log(tag+' iframes='+JSON.stringify(f));log(tag+' s22-els='+JSON.stringify(els.slice(0,30)));log(tag+' body-tail='+document.body.innerText.slice(-600).replace(/\n+/g,' | '))}
+function probe(){var msgs=['s22debug',{type:'s22debug'},{type:'stay22:debug'},{source:'stay22',type:'debug'},{type:'S22_DEBUG',s22debug:true}];msgs.forEach(function(m){log('SEND window '+JSON.stringify(m));postMessage(m,'*')});document.querySelectorAll('iframe').forEach(function(f,i){msgs.forEach(function(m){try{f.contentWindow.postMessage(m,'*');log('SEND iframe'+i+' '+f.src)}catch(e){log('ERR iframe '+e)}})});setTimeout(function(){snap('after-probe')},1500)}
+document.getElementById('probe').onclick=probe;
+[1000,3000,6000].forEach(function(t){setTimeout(function(){snap('t'+t)},t)});
+setTimeout(probe,7000);
+</script>
+<script>(function(s,t,a,y,twenty,two){s.Stay22=s.Stay22||{};s.Stay22.params={lmaID:'6b20ef1619c765b66f93854d'};s.Stay22.params.lmaVersion='3.16';twenty=t.createElement(a);twenty.async=1;twenty.src=y;two=t.getElementsByTagName(a)[0];two.parentNode.insertBefore(twenty,two)})(window,document,'script','https://lma.stay22.com/letmeallez.js');</script>
+</body></html>
